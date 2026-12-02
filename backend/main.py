@@ -48,6 +48,11 @@ async def health():
     return {"status": "ok"}
 
 
+@app.post("/enroll_name")
+async def give_name():
+    return {"name": "epicgdog"}
+
+
 @app.post("/unlock", dependencies=[Depends(require_api_key)])
 async def unlock():
     door: DoorSerial = app.state.door
