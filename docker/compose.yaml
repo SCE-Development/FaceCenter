@@ -5,9 +5,11 @@ services:
     restart: unless-stopped
     ports:
       - "${SERVER_IP}:9090:9090"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     volumes:
-      - prom-data:/var/lib/prometheus
-      - ../prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+      - /var/lib/prometheus:/prometheus
+      - ../prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
     depends_on:
       - cadvisor
     networks:
@@ -31,7 +33,7 @@ services:
     network_mode: host
     pid: host
     volumes:
-      - /:/host:ro
+      - /:/host:ro,rslave
     command:
       - --path.rootfs=/host
 
@@ -50,14 +52,11 @@ services:
       - /sys:/sys:ro
       - /var/lib/docker/:/var/lib/docker:ro
     command:
-      - --housekeeping_interval=15s
+      - --housekeeping_interval=5s
       - --docker_only=true
       - --enable_metrics=disk,network,tcp,udp,percpu,sched,process
     networks:
       - monitoring
-
-volumes:
-  prom-data:
 
 networks:
   monitoring:
